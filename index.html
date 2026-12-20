@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151c2a">
+    <title>QueryLab — SQLite workspace</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="./"><span class="logo">Q</span> QueryLab</a>
+        <div class="connection"><span id="connectionDot"></span><span id="connection">Starting SQLite…</span></div>
+        <div class="top-actions">
+            <button class="ghost" id="theme">Light mode</button>
+            <button class="ghost" id="install">Install app</button>
+        </div>
+    </header>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="section-heading"><h2>Database</h2><button id="refresh" class="icon-button" title="Refresh schema" aria-label="Refresh schema">↻</button></div>
+            <div class="database-label"><span class="db-symbol">▤</span><div><b>workspace.sqlite</b><small id="saveStatus">Local storage</small></div></div>
+            <div class="side-actions">
+                <button id="newDb">New database</button>
+                <button id="demoDb">Load practice data</button>
+                <button id="importDb">Open SQLite file</button>
+                <button id="exportDb">Download database</button>
+                <button id="importCsv">Import CSV</button>
+                <input id="dbFile" type="file" accept=".sqlite,.sqlite3,.db" hidden>
+                <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+            </div>
+            <div class="section-heading schema-title"><h2>Schema</h2><span id="tableCount"></span></div>
+            <div id="schema" class="schema"></div>
+            <div class="side-bottom">SQLite runs locally. Your queries and database stay in this browser.</div>
+        </aside>
+        <main>
+            <section class="workspace-heading">
+                <div><span class="eyebrow">SQL WORKSPACE</span><h1>Explore your data.</h1><p>Write, run and learn SQL with a real SQLite database.</p></div>
+                <select id="mode" aria-label="Workspace mode">
+                    <option value="workspace">SQL editor</option>
+                    <option value="practice">Practice exercises</option>
+                </select>
+            </section>
+            <section id="practice" class="panel practice" hidden>
+                <div class="panel-head"><h2>Practice challenge</h2><span id="level" class="pill"></span></div>
+                <select id="challenge" aria-label="Select SQL challenge"></select>
+                <p id="prompt"></p>
+                <div class="actions"><button id="hint">Show hint</button><button id="check" class="primary">Check answer</button><span id="feedback" role="status"></span></div>
+                <small>Exercises are evaluated against a separate, unchanged practice database.</small>
+            </section>
+            <section class="panel editor">
+                <div class="panel-head">
+                    <h2><span class="file-dot"></span> query.sql</h2>
+                    <div class="actions"><button id="format">Format</button><button id="clear">Clear</button><button id="run" class="primary">▶ Run SQL</button><button id="stop" class="danger" disabled>Stop</button></div>
+                </div>
+                <div class="editor-wrap">
+                    <pre id="highlight" aria-hidden="true"></pre>
+                    <textarea id="query" aria-label="SQL query editor" spellcheck="false" autocomplete="off">SELECT e.name, d.name AS department, e.salary
+FROM employees AS e
+JOIN departments AS d ON e.department_id = d.id
+ORDER BY e.salary DESC;</textarea>
+                </div>
+                <div class="editor-footer"><span id="cursor">Ln 1, Col 1</span><span>Ctrl + Enter to run · Select text to run only that section</span></div>
+            </section>
+            <section class="panel results">
+                <div class="panel-head result-head">
+                    <div class="tabs"><button id="resultsTab" class="tab active">Results</button><button id="historyTab" class="tab">History</button></div>
+                    <div class="actions"><select id="resultSelect" aria-label="Result set" hidden></select><button id="exportCsv" disabled>Export CSV</button></div>
+                </div>
+                <div id="resultView">
+                    <div id="summary" class="summary" role="status">Run a query to view the results.</div>
+                    <div class="table-wrap" id="tableWrap"><div class="empty">Query results appear here.</div></div>
+                    <div class="table-footer" id="pagination" hidden><button id="prev">Previous</button><span id="pageInfo"></span><button id="next">Next</button></div>
+                </div>
+                <div id="historyView" hidden>
+                    <div class="history-header"><span>Recent queries</span><button id="clearHistory">Clear history</button></div>
+                    <div id="history"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <dialog id="csvDialog">
+        <form id="csvForm">
+            <div class="panel-head"><h2>Import CSV</h2><button type="button" id="closeCsv" aria-label="Close">✕</button></div>
+            <p id="csvFilename"></p>
+            <label for="csvName">New table name</label>
+            <input id="csvName" required pattern="[A-Za-z_][A-Za-z0-9_]{0,63}" maxlength="64">
+            <p class="muted">The first row becomes column names. Numbers use numeric types; empty cells become NULL.</p>
+            <button class="primary full">Create table</button>
+        </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script src="engine.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
